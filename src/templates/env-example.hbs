@@ -1,0 +1,18 @@
+# Server
+PORT=3000
+HOST=0.0.0.0
+
+# Database
+DATABASE_URL=postgresql://postgres:postgres@localhost:5432/{{projectName}}
+
+# JWT Authentication
+JWT_SECRET=change-me-to-a-random-secret-at-least-32-chars-long
+JWT_EXPIRES_IN=7d
+
+# Rate Limiting
+RATE_LIMIT_MAX={{rateLimit.max}}
+RATE_LIMIT_WINDOW={{rateLimit.timeWindow}}
+
+# Logging
+LOG_LEVEL=info
+NODE_ENV=development

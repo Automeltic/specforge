@@ -1,0 +1,65 @@
+{
+  "name": "specforge",
+  "version": "1.0.0",
+  "description": "Generate production-ready RESTful APIs from OpenAPI specs in seconds",
+  "type": "module",
+  "bin": {
+    "specforge": "dist/cli/index.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "src/templates"
+  ],
+  "scripts": {
+    "build": "tsc && cp -r src/templates dist/templates",
+    "prepublishOnly": "npm run build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "lint": "eslint src --ext .ts",
+    "typecheck": "tsc --noEmit",
+    "dev": "tsx watch src/cli/index.ts"
+  },
+  "dependencies": {
+    "ajv": "^8.17.1",
+    "ajv-formats": "^3.0.1",
+    "chalk": "^5.4.1",
+    "commander": "^12.1.0",
+    "conf": "^13.1.0",
+    "dotenv": "^16.4.7",
+    "handlebars": "^4.7.8",
+    "inquirer": "^12.4.2",
+    "js-yaml": "^4.1.0",
+    "ora": "^8.1.1",
+    "pino": "^9.6.0",
+    "semver": "^7.7.1",
+    "uuid": "^11.1.0"
+  },
+  "devDependencies": {
+    "@types/fs-extra": "^11.0.4",
+    "@types/inquirer": "^9.0.7",
+    "@types/js-yaml": "^4.0.9",
+    "@types/node": "^22.13.1",
+    "@types/semver": "^7.5.8",
+    "@types/uuid": "^10.0.0",
+    "eslint": "^9.19.0",
+    "fs-extra": "^11.3.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "vitest": "^3.0.5"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "openapi",
+    "api-generator",
+    "fastify",
+    "cli",
+    "code-generation",
+    "rest-api",
+    "swagger"
+  ],
+  "license": "MIT"
+}

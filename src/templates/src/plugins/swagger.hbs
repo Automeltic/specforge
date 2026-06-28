@@ -1,0 +1,43 @@
+import type { FastifyInstance } from 'fastify';
+import swagger from '@fastify/swagger';
+import swaggerUi from '@fastify/swagger-ui';
+import { config } from '../config/index.js';
+
+export async function swaggerPlugin(app: FastifyInstance): Promise<void> {
+  await app.register(swagger, {
+    openapi: {
+      openapi: '{{spec.openapi}}',
+      info: {
+        title: '{{spec.info.title}}',
+        description: '{{spec.info.description}}',
+        version: '{{spec.info.version}}',
+      },
+      servers: [
+        {
+          url: 'http://localhost:' + config.port,
+          description: 'Local development',
+        },
+      ],
+      {{#if hasJwtAuth}}
+      components: {
+        securitySchemes: {
+          bearerAuth: {
+            type: 'http',
+            scheme: 'bearer',
+            bearerFormat: 'JWT',
+          },
+        },
+      },
+      {{/if}}
+    },
+  });
+
+  await app.register(swaggerUi, {
+    routePrefix: '/docs',
+    uiConfig: {
+      docExpansion: 'list',
+      deepLinking: true,
+      persistAuthorization: true,
+    },
+  });
+}

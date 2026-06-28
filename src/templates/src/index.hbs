@@ -1,0 +1,53 @@
+import Fastify from 'fastify';
+import { config } from './config/index.js';
+import { swaggerPlugin } from './plugins/swagger.js';
+import { corsPlugin } from './plugins/cors.js';
+{{#if hasJwtAuth}}
+import { authMiddleware } from './middleware/auth.js';
+{{/if}}
+import { rateLimitMiddleware } from './middleware/rate-limit.js';
+{{#each routes}}
+import { {{lowercase tag}}Routes } from './routes/{{lowercase tag}}.js';
+{{/each}}
+
+const app = Fastify({
+  logger: {
+    level: config.logLevel,
+    transport: {
+      target: 'pino-pretty',
+      options: { colorize: true },
+    },
+  },
+});
+
+async function start() {
+  await app.register(corsPlugin);
+  await app.register(swaggerPlugin);
+  await app.register(rateLimitMiddleware);
+
+{{#if hasJwtAuth}}
+  app.decorate('authenticate', authMiddleware);
+{{/if}}
+
+  app.get('/health', async () => ({
+    status: 'ok',
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString(),
+    version: '{{spec.info.version}}',
+  }));
+
+{{#each routes}}
+  await app.register({{lowercase tag}}Routes, { prefix: '{{#if (eq route.path "/")}}{{else}}{{route.path}}{{/if}}' });
+{{/each}}
+
+  try {
+    await app.listen({ port: config.port, host: config.host });
+    app.log.info(`Server running at http://${config.host}:${config.port}`);
+    app.log.info(`Swagger UI at http://${config.host}:${config.port}/docs`);
+  } catch (err) {
+    app.log.error(err);
+    process.exit(1);
+  }
+}
+
+start();

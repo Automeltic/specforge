@@ -1,0 +1,16 @@
+import type { FastifyInstance } from 'fastify';
+import rateLimit from '@fastify/rate-limit';
+import { config } from '../config/index.js';
+
+export async function rateLimitMiddleware(app: FastifyInstance): Promise<void> {
+  await app.register(rateLimit, {
+    max: config.rateLimitMax,
+    timeWindow: config.rateLimitWindow,
+    errorResponseBuilder: (request, context) => ({
+      statusCode: 429,
+      error: 'Too Many Requests',
+      message: `Rate limit exceeded. Max ${context.max} requests per ${context.after}`,
+      retryAfter: context.after,
+    }),
+  });
+}

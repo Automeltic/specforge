@@ -1,0 +1,47 @@
+import type { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
+{{#if route.hasAuth}}
+import { authMiddleware } from '../middleware/auth.js';
+{{/if}}
+
+export async function {{lowercase route.tag}}Routes(app: FastifyInstance): Promise<void> {
+  {{#if route.hasAuth}}
+  app.addHook('preHandler', authMiddleware);
+  {{/if}}
+
+  const method = '{{route.method}}';
+  app[method.toLowerCase()]('/', async (request: FastifyRequest, reply: FastifyReply) => {
+    {{#if (eq route.method 'GET')}}
+    reply.status(200).send({
+      message: '{{route.operation.summary}}',
+      data: [],
+    });
+    {{else if (eq route.method 'POST')}}
+    const body = request.body as Record<string, unknown>;
+    reply.status(201).send({
+      message: '{{route.operation.summary}}',
+      data: body,
+    });
+    {{else if (eq route.method 'PUT')}}
+    const body = request.body as Record<string, unknown>;
+    reply.status(200).send({
+      message: '{{route.operation.summary}}',
+      data: body,
+    });
+    {{else if (eq route.method 'PATCH')}}
+    const body = request.body as Record<string, unknown>;
+    reply.status(200).send({
+      message: '{{route.operation.summary}}',
+      data: body,
+    });
+    {{else if (eq route.method 'DELETE')}}
+    reply.status(200).send({
+      message: '{{route.operation.summary}}',
+      data: null,
+    });
+    {{else}}
+    reply.status(200).send({
+      message: '{{route.operation.summary}}',
+    });
+    {{/if}}
+  });
+}
